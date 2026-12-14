@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
+import { useAuth } from '../AuthContext';
 import { useFiles } from '../FilesContext';
 
 // Kategori ditebak dari nama atau jenis berkas
@@ -32,6 +33,7 @@ export default function FileListScreen({ navigation }) {
   const { files } = useFiles();
   const [query, setQuery] = useState('');
   const [info, setInfo] = useState('');
+  const { logout } = useAuth();
   const { width } = useWindowDimensions();
 
   const visibleFiles = files.filter((file) =>
@@ -75,7 +77,7 @@ export default function FileListScreen({ navigation }) {
           </Pressable>
           <Pressable
             style={[web.menu, web.logout]}
-            onPress={() => navigation.replace('Login')}
+            onPress={logout}
           >
             <Text style={web.menuText}>↩  Keluar</Text>
           </Pressable>
@@ -198,7 +200,7 @@ export default function FileListScreen({ navigation }) {
 
         <Pressable
           style={styles.logoutButton}
-          onPress={() => navigation.replace('Login')}
+          onPress={logout}
         >
           <Text style={styles.logoutText}>Keluar</Text>
         </Pressable>

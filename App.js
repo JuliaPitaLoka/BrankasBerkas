@@ -11,27 +11,43 @@ import EditFileScreen from './src/screens/EditFileScreen';
 import ConfirmDelete from './src/components/ConfirmDelete';
 import WarningModal from './src/components/WarningModal';
 import { FilesProvider } from './src/FilesContext';
+import { AuthProvider, useAuth } from './src/AuthContext';
 
 const Stack = createNativeStackNavigator();
 
-export default function App() {
+// Middleware auth: halaman berkas hanya ada kalau sudah login
+function Halaman() {
+  const { user } = useAuth();
+
   return (
-    <FilesProvider>
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="Login"
-          screenOptions={{ headerShown: false }}
-        >
-          <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Register" component={RegisterScreen} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {user ? (
+        <>
           <Stack.Screen name="FileList" component={FileListScreen} />
           <Stack.Screen name="AddFile" component={AddFileScreen} />
           <Stack.Screen name="Detail" component={DetailFileScreen} />
           <Stack.Screen name="Edit" component={EditFileScreen} />
           <Stack.Screen name="ConfirmDelete" component={ConfirmDelete} />
           <Stack.Screen name="Warning" component={WarningModal} />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </FilesProvider>
+        </>
+      ) : (
+        <>
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Register" component={RegisterScreen} />
+        </>
+      )}
+    </Stack.Navigator>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <FilesProvider>
+        <NavigationContainer>
+          <Halaman />
+        </NavigationContainer>
+      </FilesProvider>
+    </AuthProvider>
   );
 }

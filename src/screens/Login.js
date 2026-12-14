@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
+import { useAuth } from "../AuthContext";
 
 const CONTOH = [
   ["KTP.pdf", "Dokumen identitas, 245 KB"],
@@ -17,6 +18,7 @@ const CONTOH = [
 
 export default function Login({ navigation }) {
   const { width } = useWindowDimensions();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,15 +26,14 @@ export default function Login({ navigation }) {
 
   const isMobile = width <= 430;
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       setMessage("Email dan kata sandi wajib diisi.");
       return;
     }
 
-    // Sementara untuk pengujian navigasi.
-    // Nanti akan diganti dengan autentikasi database.
-    navigation.replace("FileList");
+    // Kalau berhasil, App.js otomatis membuka halaman berkas
+    setMessage(await login(email, password));
   };
 
   const handleRegister = () => {
@@ -70,6 +71,7 @@ export default function Login({ navigation }) {
               style={web.input}
               placeholder="Email"
               placeholderTextColor="#7A869A"
+              accessibilityLabel="Email"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -80,6 +82,7 @@ export default function Login({ navigation }) {
               style={web.input}
               placeholder="Kata sandi"
               placeholderTextColor="#7A869A"
+              accessibilityLabel="Kata sandi"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -104,13 +107,24 @@ export default function Login({ navigation }) {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={[styles.loginPage, !isMobile && styles.desktopPreview]}>
-          <Text style={styles.title}>Brankas Berkas</Text>
-          <Text style={styles.subtitle}>Masuk untuk membuka brankasmu.</Text>
+        <View
+          style={[
+            styles.loginPage,
+            !isMobile && styles.desktopPreview,
+          ]}
+        >
+          <Text style={styles.title}>
+            Brankas Berkas
+          </Text>
+
+          <Text style={styles.subtitle}>
+            Masuk untuk membuka brankasmu.
+          </Text>
 
           <View style={styles.form}>
             <View style={styles.field}>
               <Text style={styles.label}>Email</Text>
+
               <TextInput
                 style={styles.input}
                 placeholder="nama@email.com"
@@ -125,6 +139,7 @@ export default function Login({ navigation }) {
 
             <View style={styles.field}>
               <Text style={styles.label}>Kata sandi</Text>
+
               <TextInput
                 style={styles.input}
                 placeholder="••••••••"
@@ -143,7 +158,9 @@ export default function Login({ navigation }) {
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.loginButtonText}>Masuk</Text>
+              <Text style={styles.loginButtonText}>
+                Masuk
+              </Text>
             </Pressable>
 
             <Pressable
@@ -153,10 +170,16 @@ export default function Login({ navigation }) {
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.registerButtonText}>Buat akun baru</Text>
+              <Text style={styles.registerButtonText}>
+                Buat akun baru
+              </Text>
             </Pressable>
 
-            {message !== "" && <Text style={styles.message}>{message}</Text>}
+            {message !== "" && (
+              <Text style={styles.message}>
+                {message}
+              </Text>
+            )}
           </View>
         </View>
       </ScrollView>
@@ -165,8 +188,16 @@ export default function Login({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F3F6F8" },
-  scrollContent: { flexGrow: 1, alignItems: "center" },
+  screen: {
+    flex: 1,
+    backgroundColor: "#F3F6F8",
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    alignItems: "center",
+  },
+
   loginPage: {
     width: "100%",
     maxWidth: 390,
@@ -177,7 +208,11 @@ const styles = StyleSheet.create({
     paddingLeft: 24,
     backgroundColor: "#F3F6F8",
   },
-  desktopPreview: { marginVertical: 20 },
+
+  desktopPreview: {
+    marginVertical: 20,
+  },
+
   title: {
     color: "#14232E",
     fontSize: 26,
@@ -185,15 +220,30 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     marginBottom: 8,
   },
+
   subtitle: {
     color: "#647783",
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 16,
   },
-  form: { width: "100%", gap: 16 },
-  field: { width: "100%", gap: 8 },
-  label: { color: "#14232E", fontSize: 13, fontWeight: "600" },
+
+  form: {
+    width: "100%",
+    gap: 16,
+  },
+
+  field: {
+    width: "100%",
+    gap: 8,
+  },
+
+  label: {
+    color: "#14232E",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
   input: {
     height: 49,
     width: "100%",
@@ -206,6 +256,7 @@ const styles = StyleSheet.create({
     color: "#14232E",
     outlineStyle: "none",
   },
+
   loginButton: {
     height: 49,
     width: "100%",
@@ -214,7 +265,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  loginButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+
+  loginButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
   registerButton: {
     height: 49,
     width: "100%",
@@ -225,9 +282,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  registerButtonText: { color: "#0F5C6E", fontSize: 13, fontWeight: "700" },
-  pressed: { opacity: 0.8 },
-  message: { color: "#A33B32", fontSize: 12, lineHeight: 18 },
+
+  registerButtonText: {
+    color: "#0F5C6E",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+  pressed: {
+    opacity: 0.8,
+  },
+
+  message: {
+    color: "#A33B32",
+    fontSize: 12,
+    lineHeight: 18,
+  },
 });
 
 const web = StyleSheet.create({
@@ -255,12 +325,7 @@ const web = StyleSheet.create({
   cardText: { flex: 1 },
   cardName: { color: "#14213D", fontSize: 15, fontWeight: "700" },
   cardInfo: { color: "#7A869A", fontSize: 12, marginTop: 4 },
-  right: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 32,
-  },
+  right: { flex: 1, justifyContent: "center", alignItems: "center", padding: 32 },
   form: { width: "100%", maxWidth: 380, gap: 16 },
   heading: { color: "#14213D", fontSize: 28, fontWeight: "700" },
   input: {

@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import { useAuth } from '../AuthContext';
 
 function Field({ label, ...inputProps }) {
   return (
@@ -23,6 +24,7 @@ function Field({ label, ...inputProps }) {
 }
 
 export default function RegisterScreen({ navigation }) {
+  const { register } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +33,7 @@ export default function RegisterScreen({ navigation }) {
 
   const goToLogin = () => navigation.navigate('Login');
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!name.trim() || !email.trim() || !password || !confirm) {
       setError('Semua kolom wajib diisi.');
       return;
@@ -48,8 +50,9 @@ export default function RegisterScreen({ navigation }) {
       setError('Ulangi kata sandi tidak sama.');
       return;
     }
-    setError('');
-    goToLogin();
+    const pesan = await register(name, email, password);
+    setError(pesan);
+    if (!pesan) goToLogin();
   };
 
   return (
